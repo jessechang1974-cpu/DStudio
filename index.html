@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D.STUDIO 線上預約</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 顏色（取自原頁面） ===== */
+:root{color-scheme:light;
+  --page:#f7f8fa;      /* 兩側與區塊間的淺灰 */
+  --card:#ffffff;
+  --ink:#212123;       /* 標題文字 */
+  --text:#5d6470;      /* 內文 */
+  --pink:#ff6998;      /* 主色（按鈕、連結） */
+  --blue:#587bd4;      /* 地址連結 */
+  --pill:#f3f4f8;      /* 灰色膠囊按鈕 */
+  --line:#e3e7ec;      /* 分隔線、框線 */
+  --hint:#acb3ba;      /* 提示字 */
+  --off:#cdd3d8}       /* 未啟用按鈕 */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:15px/1.6 "Noto Sans TC","Source Sans 3","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.view[hidden]{display:none}
+
+/* ===== 首頁 ===== */
+.col{max-width:480px;margin:0 auto;padding-bottom:96px}
+.card{background:var(--card);padding:0 24px 22px}
+.card+.card{margin-top:4px;padding-top:24px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(#ededee,#fff 22px);margin:0 -24px;padding:22px 24px 18px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:19px;font-weight:700;line-height:1.3}
+.login{background:none;border:0;padding:0;color:var(--pink);font-weight:700;font-size:16px}
+.cover{display:block;width:calc(100% + 14px);margin:12px -7px 0;aspect-ratio:2/1;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.who{display:flex;align-items:flex-start;gap:8px;margin:-7px 0 0 -3px}
+.avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex:none;background:#1a1a1a}
+.info{flex:1;display:flex;justify-content:space-between;gap:8px;padding-top:24px}
+.name{margin:0;font:700 21px/1.25 Arial,"Helvetica Neue",sans-serif;color:var(--ink)}
+.sub{margin:6px 0 0;font:700 15px/1.25 Arial,"Helvetica Neue",sans-serif;color:var(--text)}
+.switch{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--pill);color:var(--text);font-size:14px;white-space:nowrap;margin-top:-1px}
+.switch svg{width:15px;height:15px}
+h2{margin:0 0 16px;font-size:19px;font-weight:700;line-height:1.3}
+.card.about{padding-top:20px}
+.txt p{margin:0;color:var(--text);font-size:15px;line-height:30px}
+.txt p:empty{height:0}
+.hl{color:var(--pink)}
+.addr{display:flex;align-items:center;gap:16px;margin-top:20px;padding-left:4px}
+.addr svg{width:16px;height:16px;flex:none}
+.addr a{color:var(--blue);text-decoration:underline;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6}
+.bar>div{max-width:480px;margin:0 auto;background:var(--card);border-top:1px solid var(--line);padding:12px 24px 12px}
+.book{display:block;width:100%;height:44px;border:0;border-radius:8px;background:var(--pink);color:#fff;font-weight:700;font-size:17px}
+
+/* ===== 底部選單（國碼、語言） ===== */
+.mask{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.16);display:flex;justify-content:center;align-items:flex-end}
+.mask[hidden]{display:none}
+.sheet{width:100%;max-width:480px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.08);font-family:-apple-system,"Helvetica Neue",Arial,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column}
+.sheet.tall{height:calc(100vh - 16px)}
+.shead{position:relative;display:flex;justify-content:center;align-items:center;height:76px;flex:none}
+.shead p{margin:0;font-weight:700;font-size:16px}
+.x,.ok{position:absolute;top:24px;width:28px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center}
+.x{left:16px}.ok{right:22px;color:var(--pink)}
+.x svg,.ok svg{width:22px;height:22px}
+.search{display:flex;align-items:center;gap:8px;margin:0 24px 12px;height:46px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:#f7f8fa}
+.search svg{width:18px;height:18px;color:#5d6470;flex:none}
+.search input{flex:1;border:0;outline:0;background:none;font-size:15px;font-family:inherit}
+.search input::placeholder{color:var(--hint)}
+.list{list-style:none;margin:0;padding:0 24px 24px;overflow-y:auto}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:45px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 14px 0 4px;text-align:left;font-size:15px;color:var(--ink)}
+.list .num{margin-left:auto;color:var(--text)}
+.radio{width:15px;height:15px;border-radius:50%;border:1.5px solid #c4c9cf;flex:none;position:relative}
+[aria-pressed=true] .radio{border-color:var(--pink)}
+[aria-pressed=true] .radio::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--pink)}
+.lang button{min-height:63px;align-items:center}
+.lang small{display:block;font-size:12px;color:var(--text)}
+</style>
+<style>
+.acct[hidden]{display:none}
+/* ===== 登入後：頁首「我的帳號」 ===== */
+.acct{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border:1px solid var(--pink);border-radius:999px;background:#fff;color:var(--pink);font-size:14px}
+.acct i{width:22px;height:22px;border-radius:50%;background:#b9bec6;display:grid;place-items:center}
+.acct svg{width:16px;height:16px}
+
+/* ===== 預約規範 ===== */
+.pol{max-height:calc(100vh - 140px);border-radius:16px 16px 0 0}
+.pol .shead{height:64px}
+.pol .close{top:17px;left:16px}
+.pol .txt{padding:0 24px 16px;overflow-y:auto}
+.pol .txt p{line-height:1.75;margin-bottom:6px}
+.agree{display:flex;align-items:center;gap:12px;padding:12px 24px;border-top:1px solid var(--line)}
+.agree label{display:flex;align-items:center;gap:8px;flex:1;font-size:15px;color:var(--ink);cursor:pointer}
+.agree input{width:15px;height:15px;accent-color:var(--pink);margin:0}
+.agree .go{width:164px;height:44px;border:0;border-radius:8px;background:var(--pink);color:#fff;font-weight:700;font-size:16px}
+.agree .go:disabled{background:var(--off);cursor:default}
+
+/* ===== 預約流程 ===== */
+.flow{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:110px}
+.fhead{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:22px 16px 12px;background:linear-gradient(#ededee,#fff 18px)}
+.pillbtn{height:30px;padding:0 13px;border:0;border-radius:999px;background:var(--pill);color:var(--text);font-size:14px}
+.tip{padding:2px 7px;border-radius:5px;background:#ffe8ef;color:var(--pink);font-size:13px}
+.fbody{padding:8px 24px 0}
+.staff{display:flex;align-items:center;gap:12px;padding:16px;border-radius:8px;background:#f3f4f8;cursor:pointer}
+.staff img{width:48px;height:48px;border-radius:6px;border:1px solid var(--line);background:#fff;object-fit:cover}
+.staff .who2{flex:1}
+.staff .who2 p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.staff .who2 b{font-weight:700}
+.staff .vp{height:30px;padding:0 12px;border:0;border-radius:999px;background:#fff;color:var(--text);font-size:15px}
+.tabs{position:sticky;top:64px;z-index:3;display:flex;gap:4px;margin:16px -24px 0;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;height:44px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:none;color:var(--hint);font-size:14px;white-space:nowrap}
+.tabs button.on{color:var(--ink);font-weight:500;border-color:var(--ink)}
+.cat{padding-top:36px;scroll-margin-top:120px}
+.cat h3{margin:0 0 16px;font-size:16px;font-weight:700}
+.svc{position:relative;display:flex;gap:12px;width:100%;margin-bottom:16px;padding:16px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:left;color:var(--ink)}
+.svc .b{flex:1}
+.svc .t{margin:0;font-size:15px;line-height:1.5}
+.svc .d p{margin:2px 0 0;font-size:13px;line-height:1.95;color:var(--text)}
+.svc .d p:empty{height:6px}
+.meta{display:flex;gap:16px;margin-top:6px;font-size:13px;color:var(--text)}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta svg{width:13px;height:13px}
+.svc img{width:54px;height:54px;border-radius:6px;object-fit:cover;flex:none;align-self:center;border:1px solid var(--line)}
+.svc[aria-pressed=true]{border-color:var(--pink)}
+.svc[aria-pressed=true]::after{content:"";position:absolute;top:-1px;right:-1px;width:20px;height:20px;border-radius:0 8px 0 4px;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
+.ftitle{margin:12px 0 16px;font-size:18px;font-weight:700}
+.skip{padding:15px 16px}
+.hr{height:1px;background:var(--line);margin:0 0 16px}
+.fbar{position:fixed;left:0;right:0;bottom:0;z-index:6}
+.fbar>div{max-width:480px;margin:0 auto;background:#fff;border-top:1px solid var(--line);padding:12px 24px}
+.sum{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:13px;color:var(--text)}
+.sum .p{color:var(--pink)}
+.sum button{border:0;background:none;padding:0;color:var(--pink);font-weight:700;font-size:13px}
+.btns{display:flex;gap:16px}
+.back{width:70px;height:44px;border:1px solid var(--pink);border-radius:8px;background:#fff;color:var(--pink);font-weight:700;font-size:16px}
+.back:disabled{border-color:#ffd2df;color:#ffd2df;cursor:default}
+.fwd{flex:1;height:44px;border:0;border-radius:8px;background:var(--pink);color:#fff;font-weight:700;font-size:16px;display:flex;justify-content:center;align-items:center;gap:6px}
+.fwd:disabled{background:var(--off);cursor:default}
+.fwd svg{width:16px;height:16px}
+
+/* 日期時段 */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}
+.calhead .m{display:flex;align-items:center;gap:14px}
+.calhead .m p{margin:0;font-size:18px;font-weight:700;min-width:96px;text-align:center}
+.arrow{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--ink)}
+.arrow:disabled{color:var(--off);cursor:default}
+.arrow svg{width:18px;height:18px}
+.today{border:0;background:none;color:var(--pink);font-weight:700;font-size:15px}
+.cal{position:relative;display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal .wd{height:40px;line-height:40px;font-size:14px;color:var(--hint)}
+.cal button{height:70px;border:0;background:none;padding:0;font-size:14px;color:var(--ink);display:grid;place-items:center}
+.cal button span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+.cal button:disabled{color:var(--hint);cursor:default}
+.cal button.on span{background:var(--pink);color:#fff;font-weight:700}
+.cal.none>*{opacity:.35}
+.cal .nomsg{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);opacity:1;padding:10px 12px;border:1px solid #b9bec6;border-radius:6px;background:#fff;color:var(--text);font-size:15px;white-space:nowrap}
+.slots{margin-top:14px;padding:16px;min-height:136px;border:1px solid var(--line);border-radius:8px}
+.slots.empty{display:grid;place-items:center;color:var(--hint);font-size:15px}
+.slots .h{margin:0 0 12px;font-size:13px;color:var(--text)}
+.slots .g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.slots .g button{height:32px;border:1px solid var(--pink);border-radius:5px;background:#fff;color:var(--pink);font-weight:700;font-size:13px}
+.slots .g button.on{background:var(--pink);color:#fff}
+.slots .sorry{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--hint)}
+.slots .sorry svg{width:40px;height:40px}
+.line1{margin:0 0 10px;font-size:13px;color:var(--text)}
+
+/* 備註 */
+.rlabel{margin:40px 0 8px;font-size:14px;color:var(--text)}
+.remark{width:100%;height:100px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;resize:vertical;font:15px/1.6 inherit;font-family:inherit;color:var(--ink)}
+.remark::placeholder{color:var(--hint)}
+
+/* 員工介紹 */
+.prof{height:calc(100vh - 50px)}
+.prof .close{top:22px;left:16px}
+.prof .pic{display:block;width:150px;height:150px;margin:24px auto 26px;object-fit:contain}
+.prof h4{margin:0 24px 14px;font-size:18px}
+.prof p{margin:0 24px;color:var(--text)}
+
+/* 圖片放大 */
+.zoom{align-items:center;background:rgba(0,0,0,.72)}
+.zoom img{display:block;max-width:min(480px,100vw);max-height:100vh;object-fit:contain}
+.zoom .pillbtn{position:fixed;top:22px;left:max(16px,calc(50% - 224px));z-index:1}
+.svc img{cursor:zoom-in}
+.demo{margin:14px 0 0;font-size:13px;line-height:1.7;color:var(--text)}
+/* 提示訊息 */
+.toast{position:fixed;left:50%;bottom:130px;z-index:40;transform:translateX(-50%);max-width:88vw;padding:10px 16px;border-radius:8px;background:rgba(33,33,35,.88);color:#fff;font-size:14px;text-align:center}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<!-- ============ 首頁 ============ -->
+<div class="view" id="home">
+<main class="col">
+  <section class="card">
+    <div class="top">
+      <h1 data-t="title">線上預約</h1>
+      <a class="login" href="https://lmp.hotcake.app/g/R7KUES/s/1VRWG" target="_blank" rel="noopener" style="text-decoration:none">正式預約</a>
+    </div>
+    <img class="cover" src="img/logo.png" alt="𝐃.𝐒𝐓𝐔𝐃𝐈𝐎">
+    <div class="who">
+      <img class="avatar" src="img/logo.png" alt="頭像">
+      <div class="info">
+        <div>
+          <p class="name">𝐃.𝐒𝐓𝐔𝐃𝐈𝐎</p>
+          <p class="sub">𝐃.𝐒𝐓𝐔𝐃𝐈𝐎</p>
+        </div>
+        <!-- 原頁：只有一間分店，點了會回到同一頁 -->
+        <button class="switch" type="button" id="switch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>
+          <span data-t="switch">切換分店</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card about">
+    <h2 data-t="about">關於</h2>
+    <div class="txt">
+      <p>｜自在、優雅、重新定義。</p>
+      <p></p>
+      <p>Not just Lashes, but an Art of Choice.</p>
+      <p>「美，是一種精確的取捨。」</p>
+      <p>感謝您一直以來的支持，</p>
+      <p>從 Daisy girl <span class="hl">到D.STUDIO</span>。</p>
+      <p>將 10 年的美學積累，融合為最純粹的藝術訂製服務。</p>
+      <p></p>
+    </div>
+    <div class="addr">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#212123" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <a href="https://maps.google.com/?q=%E8%87%BA%E5%8C%97%E5%B8%82%E5%A4%A7%E5%AE%89%E5%8D%80%E5%AE%89%E5%92%8C%E8%B7%AF%E4%B8%80%E6%AE%B521%E5%B7%B718%E8%99%9F1%E6%A8%93" target="_blank" rel="noopener">臺北市大安區安和路一段21巷18號1樓</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="info">重要資訊</h2>
+    <div class="txt" id="infotxt">
+      <p>🏛️ <span class="hl">D.STUDIO</span> | 預約服務規範與約定</p>
+      <p>感謝您選擇 <span class="hl">D.STUDIO</span>。為了確保每一場眼神設計都能在最從容、高品質的狀態下完成，請於預約前詳閱以下約定：</p>
+      <p>※ 每週日固定公休</p>
+      <p></p>
+      <p>【 預約與定金機制 ｜ Booking &amp; Deposit 】</p>
+      <p>✦ 預付機制：新客及活動檔期，需預付 NT$500定金以保留您的專屬席位。</p>
+      <p>✦ 支付方式：僅接受現金或現場匯款。</p>
+      <p></p>
+      <p>【 前置準備與健康提醒 ｜ Preparation 】</p>
+      <p>✦ 純淨雙眼：施作當日請勿化眼妝、夾睫毛，以利設計精確度。</p>
+      <p></p>
+      <p>✦ 安全間隔：角蛋白美容需間隔 3 個月；眼部手術需間隔 6 個月，確保眼部狀態穩定。</p>
+      <p></p>
+      <p>✦ 健康守護：若有感冒、發燒等身體不適，請於康復一週後再行預約，共同守護空間衛生。</p>
+      <p></p>
+      <p>【 空間秩序與品質維護 ｜ Studio Rules 】</p>
+      <p>✦ 女性私所：本空間男賓止步，且謝絕攜伴、孩童、寵物與外食，確保環境純粹與隱私。</p>
+      <p></p>
+      <p>✦ 貓咪助理：汐止室內有一隻貓咪（工作時可隔離開），若嚴重過敏或恐懼請評估預約。</p>
+      <p></p>
+      <p>✦ 準時抵達：請依約定時間「準時抵達」即可，無需提早。</p>
+      <p></p>
+      <p>✦ 延遲規範：遲到逾 15 分鐘（含）將取消當日優惠折抵。若因延遲影響後續顧客，將取消當日預約且定金恕不退還。</p>
+      <p></p>
+      <p>【 異動處理原則 ｜ Rescheduling Policy 】</p>
+      <p>✦ 提前告知：取消或改期請於 3 日前告知。</p>
+      <p></p>
+      <p>✦ 臨時異動：</p>
+      <p>1.&nbsp;&nbsp;&nbsp;方案 A：由友人替補您的時段，定金可直接轉移。</p>
+      <p>2.&nbsp;&nbsp;&nbsp;方案 B：3 日前告知取消，退回 50% 定金。</p>
+      <p></p>
+      <p>✦ 損益說明：若於 3 日內（含當日）臨時取消，定金恕不退還，以補償保留時段之損失。</p>
+      <p></p>
+      <p>✦ 匯款完成後，再麻煩妳傳個訊息跟我說帳號末五碼，我會盡快幫妳把時段鎖定好。</p>
+      <p></p>
+      <p>謝謝妳的體諒與配合，</p>
+      <p>期待在工作室裡，迎接妳的到來。ฅ'ㅅ'ฅ</p>
+    </div>
+  </section>
+</main>
+<div class="bar"><div><button class="book" type="button" data-book data-t="book">立即預約</button></div></div>
+</div>
+
+<!-- ============ 選擇服務 ============ -->
+<div class="view" id="service" hidden>
+<div class="flow">
+  <div class="fhead"><button class="pillbtn" type="button" data-discard data-t="discard">捨棄</button><span class="tip" data-t="pickTip">請選擇一或多個項目</span></div>
+  <div class="fbody">
+    <div class="staff" id="staff">
+      <img src="img/daisy.png" alt="Daisy">
+      <div class="who2"><p data-t="current">目前選擇</p><p><b>Daisy</b></p></div>
+      <button class="vp" type="button" data-t="viewProfile">查看介紹</button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="cats"></div>
+  </div>
+</div>
+<div class="fbar"><div>
+  <p class="sum"><span id="svcSum"></span><button type="button" id="clear" data-t="clear">清除</button></p>
+  <div class="btns"><button class="back" type="button" disabled data-t="back">上一步</button>
+    <button class="fwd" type="button" id="toAddon" disabled><span data-t="toAddon">選擇加購服務</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</div></div>
+</div>
+
+<!-- ============ 加購服務 ============ -->
+<div class="view" id="addon" hidden>
+<div class="flow">
+  <div class="fhead"><button class="pillbtn" type="button" data-discard data-t="discard">捨棄</button><span class="tip" data-t="pickTip">請選擇一或多個項目</span></div>
+  <div class="fbody">
+    <p class="ftitle" data-t="addonTitle">選擇加購服務（選填）</p>
+    <button class="svc skip" type="button" id="skip" aria-pressed="true"><span class="b"><span class="t" data-t="skip">不需加購</span></span></button>
+    <div class="hr"></div>
+    <div id="addons"></div>
+  </div>
+</div>
+<div class="fbar"><div>
+  <p class="sum"><span id="addSum"></span></p>
+  <div class="btns"><button class="back" type="button" data-go="service" data-t="back">上一步</button>
+    <button class="fwd" type="button" data-go="time"><span data-t="toTime">選擇日期與時段</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</div></div>
+</div>
+
+<!-- ============ 日期與時段 ============ -->
+<div class="view" id="time" hidden>
+<div class="flow">
+  <div class="fhead"><button class="pillbtn" type="button" data-discard data-t="discard">捨棄</button></div>
+  <div class="fbody">
+    <div class="calhead">
+      <div class="m">
+        <button class="arrow" type="button" id="prevM" aria-label="上個月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <p id="month"></p>
+        <button class="arrow" type="button" id="nextM" aria-label="下個月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <button class="today" type="button" id="todayBtn" data-t="today">今天</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="slots empty" id="slots"></div>
+    <p class="demo">時段僅供參考，實際空位以正式預約頁為準。</p>
+  </div>
+</div>
+<div class="fbar"><div>
+  <p class="line1" id="timeSum"></p>
+  <div class="btns"><button class="back" type="button" data-go="addon" data-t="back">上一步</button>
+    <button class="fwd" type="button" id="toRemark" disabled><span data-t="toRemark">新增備註或需求</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</div></div>
+</div>
+
+<!-- ============ 備註（最後一步，不會送出） ============ -->
+<div class="view" id="remark" hidden>
+<div class="flow">
+  <div class="fhead"><button class="pillbtn" type="button" data-discard data-t="discard">捨棄</button></div>
+  <div class="fbody">
+    <p class="rlabel" data-t="remarkLabel">其他備註</p>
+    <textarea class="remark" id="remarkTxt" data-ph="remarkPh" placeholder="有任何特別需求嗎？"></textarea>
+    <p class="demo">這個頁面只用來瀏覽服務與參考時段，不會送出預約。請按「前往正式預約」完成預約，備註也請在正式預約頁填寫。</p>
+  </div>
+</div>
+<div class="fbar"><div>
+  <div class="btns"><button class="back" type="button" data-go="time" data-t="back">上一步</button>
+    <a class="fwd" id="finalBook" href="https://lmp.hotcake.app/g/R7KUES/s/1VRWG" target="_blank" rel="noopener" style="text-decoration:none">前往正式預約</a></div>
+</div></div>
+</div>
+
+<!-- 預約規範 -->
+<div class="mask" id="policy" hidden>
+  <div class="sheet pol" role="dialog" aria-label="預約規範">
+    <div class="shead"><button class="close" type="button" data-close data-t="close">關閉</button><p data-t="policy">預約規範</p></div>
+    <div class="txt" id="poltxt"></div>
+    <div class="agree"><label><input type="checkbox" id="agreeBox"><span data-t="agree">我已閱讀並同意以上條款</span></label>
+      <button class="go" type="button" id="agreeGo" disabled data-t="continue">繼續</button></div>
+  </div>
+</div>
+
+<!-- 員工介紹 -->
+<div class="mask" id="profile" hidden>
+  <div class="sheet prof" role="dialog" aria-label="Daisy">
+    <div class="shead"><button class="close" type="button" data-close data-t="close">關閉</button></div>
+    <img class="pic" src="img/daisy.png" alt="Daisy">
+    <h4>Daisy</h4>
+    <p>新北市汐止區明峰街298巷4號2樓</p>
+  </div>
+</div>
+
+<!-- 圖片放大 -->
+<div class="mask zoom" id="zoom" hidden><button class="pillbtn" type="button" data-close data-t="close">關閉</button><img id="zoomimg" alt=""></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+
+/* 介面文字：中文（我的翻譯）／原頁英文 */
+const T={
+zh:{title:"線上預約",login:"登入",switch:"切換分店",about:"關於",info:"重要資訊",book:"立即預約",label:"語言：繁中",
+  discard:"捨棄",pickTip:"請選擇一或多個項目",current:"目前選擇",viewProfile:"查看介紹",clear:"清除",back:"上一步",toAddon:"選擇加購服務",
+  addonTitle:"選擇加購服務（選填）",skip:"不需加購",toTime:"選擇日期與時段",today:"今天",toRemark:"新增備註或需求",
+  remarkLabel:"其他備註",remarkPh:"有任何特別需求嗎？",close:"關閉",policy:"預約規範",agree:"我已閱讀並同意以上條款",continue:"繼續",
+  wd:["一","二","三","四","五","六","日"],month:(y,m)=>`${y}年${m}月`,none:"本月已無可預約時段",pickDate:"尚未選擇日期",
+  slotsOn:d=>`${d} 可預約時段`,sorry:"抱歉，已無空位",sel:(n,a,t,p)=>`已選 ${n}${a} 項 / ${t} / ${p}`,min:"分鐘",from:"起"},
+en:{title:"Online booking",login:"Log in",switch:"Switch location",about:"About",info:"Important information",book:"Book now",label:"語言：English",
+  discard:"Discard",pickTip:"Select one or more items",current:"Currently selected",viewProfile:"View profile",clear:"Clear",back:"Back",toAddon:"Select add-on services",
+  addonTitle:"Select add-on services (optional)",skip:"Skip add-ons",toTime:"Select date and time",today:"Today",toRemark:"Add notes or requests",
+  remarkLabel:"Additional comments",remarkPh:"Any special instructions or requests?",close:"Close",policy:"Booking policy",agree:"I've read and agree to the terms",continue:"Continue",
+  wd:["Mo","Tu","We","Th","Fr","Sa","Su"],month:(y,m)=>`${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1]}, ${y}`,none:"No availability this month",pickDate:"No date selected",
+  slotsOn:d=>`Available slots on ${d}`,sorry:"Sorry, there are no spots left",sel:(n,a,t,p)=>`${n}${a} item(s) selected / ${t} / ${p}`,min:"minutes",from:"From "}};
+
+/* 服務項目（取自原頁） */
+const CATS=[
+ {n:"ʟᴀsʜᴇs/深層淨化管理",s:[
+  {t:"LASH LIFT_睫毛管理",d:["100%原生睫毛 韓式翹睫","業界獨家技法 主打整齊 根根分明 自然的弧度","/可正常上妝上睫毛膏 洗臉 卸妝","/改善睫毛下垂 倒插 矯正毛流","/成品會因每個人眼型 睫毛的狀況有所不同"],m:90,p:1580}]},
+ {n:"ʟᴀsʜᴇs/眼神客製設計",s:[
+  {t:"SIGNATURE FLAT LASH_經典單根 100本",m:120,p:1580},
+  {t:"SIGNATURE FLAT LASH_經典單根 120本",m:120,p:1680},
+  {t:"SIGNATURE FLAT LASH_經典單根 140本",m:120,p:1780},
+  {t:"SIGNATURE DESIGN LASH_風格訂製",d:["本項目為『日韓極致風格訂製』會有」依據妳本身睫毛條件、眼型輪廓與日常妝感，細膩搭配毛料、長度與翹度，打造自然有神、耐看且無負擔的眼神。","","〰️ 提醒：此訂製款並非小紅書常見的濃密網紅款式（如漫畫款、泰式斜飛、狐系等強烈束感造型），預約前請先確認風格是否符合需求喔！","","設計特色： 不計根數 / 依原生睫毛條件進行量身設計","","包含風格： 日系自然羽感、韓系精緻束感、空氣感層次編織（YY/網狀）、原生柔和微捲（Baby Soft Curl）等款式。","","(說明：現場將由美睫師依您的眼型條件、原生睫毛健康度進行款式溝通與精準定案，最終價格依現場客製化程度而定。)"],m:150,p:2080,f:1}]},
+ {n:"ʟᴀsʜᴇs/美學精緻續航",s:[
+  {t:"120本以下及下睫毛無補睫服務",d:["［回補專屬優惠］","14天內回補 原施作的項目原價打7折。","","限前次施作後14天內預約。","脫落一半以上建議重新稼接。"],m:60,p:0,f:1}]},
+ {n:"ʟᴀsʜᴇs/溫和安全卸除",s:[
+  {t:"Signature Removal｜本店專業卸除 (搭配重接)",m:20,p:0,i:"img/removal.jpg"},
+  {t:"Lash Detox｜本店溫和卸除與淨化",m:20,p:200,i:"img/removal.jpg"},
+  {t:"Expert Transition｜他店專業卸除 (轉場重接)",m:20,p:300,i:"img/removal.jpg"},
+  {t:"Safe Clearing｜他店安全卸除與護理",m:20,p:500,i:"img/removal.jpg"}]}];
+const ADDS=[
+ {t:"Color Palette｜毛色指定",d:["深棕 淺棕"],m:0,p:100},
+ {t:"Bottom Lash｜下睫毛輪廓定義",d:["1本15元，最少20本，無單稼接下睫毛服務。"],m:20,p:300,f:1,i:"img/bottomlash.jpg"},
+ {t:"修眉",m:10,p:100,i:"img/brow.jpg"},
+ {t:"Premium Selection ｜ 高端精選毛款任選",m:0,p:200,f:1},
+ {t:"Lash Coating｜專業持久定型防護",m:0,p:1200}];
+/* 可預約時段（2026 年 12 月，抄自原頁當下顯示；其他月份原頁顯示無空位） */
+const SLOTS={"2026-12-17":["12:00","14:30"],"2026-12-19":["14:30"],"2026-12-23":["12:30","14:30","16:30"],"2026-12-28":["13:00","15:00"]};
+const FIRST=[2026,12];
+
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>';
+const COIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.8-2.5 1.9 0 2.6 5 1.4 5 4.1 0 1.1-1.1 2-2.5 2-1.1 0-2.1-.5-2.6-1.3M12 6.5v1.5M12 16v1.5" stroke-linecap="round"/></svg>';
+let cc="886",ccName="台灣",lang="zh",pick="zh",signed=true;
+let chosen=new Set(),adds=new Set(),view=[...FIRST],day=null,slot=null;
+
+const dur=m=>m===0?`0 ${T[lang].min}`:(m>=60?Math.floor(m/60)+"h":"")+(m%60?m%60+"m":"");
+const money=(p,f)=>(f?T[lang].from:"")+"NT$"+p.toLocaleString("en-US")+(f&&lang==="zh"?"":"");
+const fmtP=(p,f)=>lang==="zh"&&f?`NT$${p.toLocaleString("en-US")} 起`:money(p,f);
+const ALL=CATS.flatMap(c=>c.s);
+
+function card(s,id,on){
+  const d=s.d?`<span class="d">${s.d.map(x=>`<p>${esc(x)}</p>`).join("")}</span>`:"";
+  return `<button class="svc" type="button" data-pick="${id}" aria-pressed="${on}"><span class="b"><p class="t">${esc(s.t)}</p>${d}
+   <span class="meta"><span>${CLOCK}${dur(s.m)}</span><span>${COIN}${fmtP(s.p,s.f)}</span></span></span>${s.i?`<img src="${s.i}" alt="${esc(s.t)}" data-zoom>`:""}</button>`;
+}
+function drawService(){
+  let k=0;
+  $("tabs").innerHTML=CATS.map((c,i)=>`<button type="button" data-tab="${i}" class="${i?"":"on"}">${esc(c.n)}</button>`).join("");
+  $("cats").innerHTML=CATS.map((c,i)=>`<section class="cat" id="cat${i}"><h3>${esc(c.n)}</h3>${c.s.map(s=>card(s,"s"+k,chosen.has(k++))).join("")}</section>`).join("");
+  sumService();
+}
+function totals(){
+  let m=0,p=0,f=0;
+  for(const i of chosen){m+=ALL[i].m;p+=ALL[i].p;f|=ALL[i].f||0}
+  for(const i of adds){m+=ADDS[i].m;p+=ADDS[i].p;f|=ADDS[i].f||0}
+  return {m,p,f};
+}
+function sumService(){
+  const {m,p,f}=totals(),t=T[lang];
+  $("svcSum").textContent=t.sel(chosen.size,"",m?dur(m):(lang==="zh"?"0分鐘":"0Minute(s)"),fmtP(p,f&&chosen.size));
+  $("toAddon").disabled=!chosen.size;
+}
+function drawAddons(){
+  $("addons").innerHTML=ADDS.map((s,i)=>card(s,"a"+i,adds.has(i))).join("");
+  $("skip").setAttribute("aria-pressed",!adds.size);
+  const {m,p,f}=totals(),t=T[lang];
+  $("addSum").innerHTML=esc(t.sel(chosen.size,"",dur(m),fmtP(p,f))).replace(String(chosen.size),`${chosen.size} <span class="p">(+${adds.size})</span>`);
+}
+function ymd(y,m,d){return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
+function drawCal(){
+  const [y,m]=view,t=T[lang],now=new Date(),today=ymd(now.getFullYear(),now.getMonth()+1,now.getDate());
+  $("month").textContent=t.month(y,m);
+  $("prevM").disabled=y===FIRST[0]&&m===FIRST[1];
+  const lead=(new Date(y,m-1,1).getDay()+6)%7,days=new Date(y,m,0).getDate();
+  const any=Object.keys(SLOTS).some(k=>k.startsWith(ymd(y,m,1).slice(0,8)));
+  let h=t.wd.map(w=>`<div class="wd">${w}</div>`).join("")+"<button disabled></button>".repeat(lead);
+  for(let d=1;d<=days;d++){const k=ymd(y,m,d),ok=!!SLOTS[k];
+    h+=`<button type="button" data-day="${k}" class="${day===k?"on":""}" ${ok||k===day?"":"disabled"}><span>${d}</span></button>`}
+  h+="<button disabled></button>".repeat((7-(lead+days)%7)%7);
+  if(!any) h+=`<div class="nomsg">${t.none}</div>`;
+  $("cal").className="cal"+(any?"":" none");$("cal").innerHTML=h;
+  drawSlots();
+}
+function drawSlots(){
+  const t=T[lang],el=$("slots");
+  if(!day){el.className="slots empty";el.textContent=t.pickDate}
+  else if(!SLOTS[day]){el.className="slots empty";el.innerHTML=`<div class="sorry"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8" y="11" width="32" height="29" rx="4"/><path d="M8 19h32M16 7v8M32 7v8M19 27l10 8M29 27l-10 8"/></svg>${t.sorry}</div>`}
+  else{const [,mm,dd]=day.split("-");el.className="slots";
+    el.innerHTML=`<p class="h">${t.slotsOn(`${mm}/${dd}`)}</p><div class="g">${SLOTS[day].map(s=>`<button type="button" data-slot="${s}" class="${slot===s?"on":""}">${s}</button>`).join("")}</div>`}
+  $("toRemark").disabled=!slot;
+  $("timeSum").textContent=`1.  Daisy / ${dur(totals().m)}`;
+}
+
+const FLOW=["service","addon","time","remark"];
+function show(v){
+  if(FLOW.includes(v)&&!signed) v="home";
+  for(const el of document.querySelectorAll(".view")) el.hidden=el.id!==v;
+  if(location.hash!=="#"+v) history.replaceState(null,"","#"+v);
+  closeAll();window.scrollTo(0,0);
+  if(v==="service") drawService();
+  if(v==="addon") drawAddons();
+  if(v==="time") drawCal();
+}
+function route(){const v=location.hash.slice(1);show($(v)&&$(v).classList.contains("view")?v:"home")}
+
+function open(id){$(id).hidden=false}
+function closeAll(){for(const m of document.querySelectorAll(".mask")) m.hidden=true}
+let tt;function toast(s){const el=$("toast");el.textContent=s;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
+function setLang(l){
+  lang=l;
+  for(const el of document.querySelectorAll("[data-t]")) el.textContent=T[l][el.dataset.t];
+  for(const el of document.querySelectorAll("[data-ph]")) el.placeholder=T[l][el.dataset.ph];
+}
+function discard(){chosen.clear();adds.clear();day=null;slot=null;view=[...FIRST];$("remarkTxt").value="";show("home")}
+
+/* 預約規範內容與首頁「重要資訊」相同 */
+$("poltxt").innerHTML=document.querySelector("#infotxt").innerHTML;
+
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("[data-close]")||t.classList.contains("mask")){closeAll();return}
+  const bk=t.closest("[data-book]");
+  if(bk&&signed){$("agreeBox").checked=false;$("agreeGo").disabled=true;open("policy");return}
+  const go=t.closest("[data-go]"); if(go&&go.dataset.go){show(go.dataset.go);return}
+  if(t.closest("[data-discard]")){discard();return}
+  const z=t.closest("[data-zoom]");
+  if(z){$("zoomimg").src=z.getAttribute("src");$("zoomimg").alt=z.alt;open("zoom");return}
+  const p=t.closest("[data-pick]");
+  if(p){const id=p.dataset.pick,n=+id.slice(1),set=id[0]==="s"?chosen:adds;
+    set.has(n)?set.delete(n):set.add(n);p.setAttribute("aria-pressed",set.has(n));
+    if(id[0]==="s") sumService(); else drawAddons();return}
+  const tb=t.closest("[data-tab]");
+  if(tb){$("cat"+tb.dataset.tab).scrollIntoView({behavior:"smooth"});return}
+  const d=t.closest("[data-day]");
+  if(d){day=d.dataset.day;slot=null;drawCal();return}
+  const s=t.closest("[data-slot]");
+  if(s){slot=s.dataset.slot;drawSlots();return}
+});
+$("switch").addEventListener("click",()=>show("home"));
+$("agreeBox").addEventListener("change",e=>$("agreeGo").disabled=!e.target.checked);
+$("agreeGo").addEventListener("click",()=>show("service"));
+$("staff").addEventListener("click",()=>open("profile"));
+$("clear").addEventListener("click",()=>{chosen.clear();drawService()});
+$("toAddon").addEventListener("click",()=>show("addon"));
+$("skip").addEventListener("click",()=>{adds.clear();drawAddons()});
+$("prevM").addEventListener("click",()=>{view=view[1]===1?[view[0]-1,12]:[view[0],view[1]-1];drawCal()});
+$("nextM").addEventListener("click",()=>{view=view[1]===12?[view[0]+1,1]:[view[0],view[1]+1];drawCal()});
+$("todayBtn").addEventListener("click",()=>{const n=new Date();view=[n.getFullYear(),n.getMonth()+1];
+  if(view[0]<FIRST[0]||(view[0]===FIRST[0]&&view[1]<FIRST[1])) view=[...FIRST];
+  day=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());slot=null;drawCal()});
+$("toRemark").addEventListener("click",()=>show("remark"));
+/* 分類標籤跟著捲動位置亮起 */
+addEventListener("scroll",()=>{if($("service").hidden)return;let on=0;
+  CATS.forEach((c,i)=>{if($("cat"+i).getBoundingClientRect().top<140) on=i});
+  for(const b of document.querySelectorAll("[data-tab]")) b.classList.toggle("on",+b.dataset.tab===on)},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+addEventListener("hashchange",route);
+route();
+}
+</script>
+
+</body>
+</html>
